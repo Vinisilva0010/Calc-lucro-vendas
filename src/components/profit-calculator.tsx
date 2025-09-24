@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { ZanvexisLogo } from "@/components/zanvexis-logo";
+import { cn } from "@/lib/utils";
 
 interface FormData {
   sellingPrice: string;
@@ -28,15 +29,15 @@ const initialFormState: FormData = {
   productCost: "",
   shippingCost: "",
   marketingCost: "",
-  platformFee: 15,
+  platformFee: 14,
 };
 
 export function ProfitCalculator() {
   const [formData, setFormData] = useState<FormData>(initialFormState);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { id, value } = e.target;
-    setFormData((prev) => ({ ...prev, [id]: value }));
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSliderChange = (value: number[]) => {
@@ -45,6 +46,31 @@ export function ProfitCalculator() {
 
   const handleClear = () => {
     setFormData(initialFormState);
+  };
+
+  const sellingPrice = parseFloat(formData.sellingPrice) || 0;
+  const productCost = parseFloat(formData.productCost) || 0;
+  const shippingCost = parseFloat(formData.shippingCost) || 0;
+  const platformFeePercent = formData.platformFee || 0;
+  const marketingCost = parseFloat(formData.marketingCost) || 0;
+
+  const platformFeeValue = sellingPrice * (platformFeePercent / 100);
+  const totalCosts = productCost + shippingCost + platformFeeValue + marketingCost;
+
+  const grossProfit = sellingPrice - totalCosts;
+  const profitMargin = sellingPrice > 0 ? (grossProfit / sellingPrice) * 100 : 0;
+
+  const formatCurrency = (value: number) => {
+    return value.toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+    });
+  };
+
+  const getResultColor = (value: number) => {
+    if (value > 0) return "text-green-400";
+    if (value < 0) return "text-red-400";
+    return "text-foreground";
   };
 
   return (
@@ -69,6 +95,7 @@ export function ProfitCalculator() {
                 <Label htmlFor="sellingPrice">Preço de Venda (R$)</Label>
                 <Input
                   id="sellingPrice"
+                  name="sellingPrice"
                   type="number"
                   placeholder="100.00"
                   value={formData.sellingPrice}
@@ -82,6 +109,7 @@ export function ProfitCalculator() {
                 <Label htmlFor="productCost">Custo do Produto (R$)</Label>
                 <Input
                   id="productCost"
+                  name="productCost"
                   type="number"
                   placeholder="30.00"
                   value={formData.productCost}
@@ -96,6 +124,7 @@ export function ProfitCalculator() {
               <Label htmlFor="shippingCost">Custo de Envio (R$)</Label>
               <Input
                 id="shippingCost"
+                name="shippingCost"
                 type="number"
                 placeholder="15.00"
                 value={formData.shippingCost}
@@ -114,6 +143,7 @@ export function ProfitCalculator() {
               </div>
               <Slider
                 id="platformFee"
+                name="platformFee"
                 min={0}
                 max={30}
                 step={1}
@@ -131,6 +161,7 @@ export function ProfitCalculator() {
               </Label>
               <Input
                 id="marketingCost"
+                name="marketingCost"
                 type="number"
                 placeholder="10.00"
                 value={formData.marketingCost}
@@ -154,8 +185,8 @@ export function ProfitCalculator() {
               <CardTitle>Lucro Bruto por Venda</CardTitle>
             </CardHeader>
             <CardContent className="flex-1 flex items-center justify-center">
-              <p className="text-5xl lg:text-6xl font-bold text-chart-2">
-                R$ --,--
+              <p className={cn("text-5xl lg:text-6xl font-bold", getResultColor(grossProfit))}>
+                {formatCurrency(grossProfit)}
               </p>
             </CardContent>
           </Card>
@@ -164,8 +195,8 @@ export function ProfitCalculator() {
               <CardTitle>Margem de Lucro</CardTitle>
             </CardHeader>
             <CardContent className="flex-1 flex items-center justify-center">
-              <p className="text-5xl lg:text-6xl font-bold text-chart-2">
-                --,-- %
+              <p className={cn("text-5xl lg:text-6xl font-bold", getResultColor(grossProfit))}>
+                {profitMargin.toFixed(2).replace(".", ",")}%
               </p>
             </CardContent>
           </Card>
