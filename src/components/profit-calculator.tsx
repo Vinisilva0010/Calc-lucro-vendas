@@ -82,7 +82,7 @@ export function ProfitCalculator() {
         </h1>
       </header>
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-        <Card className="lg:col-span-3">
+        <Card className="lg:col-span-3 border-border shadow-lg shadow-primary/10">
           <CardHeader>
             <CardTitle>Dados do Produto</CardTitle>
             <CardDescription>
@@ -180,7 +180,7 @@ export function ProfitCalculator() {
         </Card>
 
         <div className="lg:col-span-2 flex flex-col gap-8">
-          <Card className="flex-1 flex flex-col">
+          <Card className="flex-1 flex flex-col border-border shadow-lg shadow-primary/10">
             <CardHeader>
               <CardTitle>Lucro Bruto por Venda</CardTitle>
             </CardHeader>
@@ -190,7 +190,7 @@ export function ProfitCalculator() {
               </p>
             </CardContent>
           </Card>
-          <Card className="flex-1 flex flex-col">
+          <Card className="flex-1 flex flex-col border-border shadow-lg shadow-primary/10">
             <CardHeader>
               <CardTitle>Margem de Lucro</CardTitle>
             </CardHeader>
